@@ -1,0 +1,71 @@
+package com.aionn.inventory.infrastructure.listener;
+
+import com.aionn.inventory.application.port.out.WarehousePersistencePort;
+import com.aionn.inventory.domain.model.Warehouse;
+import com.aionn.inventory.domain.valueobject.WarehouseStatus;
+import com.aionn.sharedkernel.application.port.EventPublisher;
+import com.aionn.contracts.event.catalog.MerchantActivatedIntegrationEvent;
+import com.aionn.contracts.event.catalog.MerchantClosedIntegrationEvent;
+import com.aionn.contracts.event.catalog.MerchantSuspendedIntegrationEvent;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.time.Clock;
+
+@Slf4j
+@Component("inventoryMerchantLifecycleListener")
+@RequiredArgsConstructor
+public class MerchantLifecycleListener {
+
+    private final WarehousePersistencePort warehousePersistencePort;
+    private final EventPublisher eventPublisher;
+    private final Clock clock;
+
+    @EventListener
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void onSuspended(MerchantSuspendedIntegrationEvent event) {
+        log.info("Merchant suspended, updating warehouses: merchantId={}", event.merchantId());
+        applyToAllWarehouses(event.merchantId(), WarehouseStatus.SUSPENDED, "system",
+                "merchant-suspended:" + event.reason());
+    }
+
+    @EventListener
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void onClosed(MerchantClosedIntegrationEvent event) {
+        log.info("Merchant closed, suspending warehouses: merchantId={}", event.merchantId());
+        applyToAllWarehouses(event.merchantId(), WarehouseStatus.SUSPENDED, "system",
+                "merchant-closed:" + event.reason());
+    }
+
+    @EventListener
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void onActivated(MerchantActivatedIntegrationEvent event) {
+        log.info("Merchant activated, lifting warehouse suspensions: merchantId={}", event.merchantId());
+        List<Warehouse> warehouses = warehousePersistencePort.findByMerchantOrderByPriority(event.merchantId());
+        for (Warehouse warehouse : warehouses) {
+            if (warehouse.getStatus() == WarehouseStatus.SUSPENDED) {
+                warehouse.liftSuspension(clock);
+                warehousePersistencePort.save(warehouse);
+                eventPublisher.publish(warehouse.pullEvents());
+            }
+        }
+    }
+
+    private void applyToAllWarehouses(String merchantId, WarehouseStatus targetStatus,
+            String adminId, String reason) {
+        List<Warehouse> warehouses = warehousePersistencePort.findByMerchantOrderByPriority(merchantId);
+        for (Warehouse warehouse : warehouses) {
+            if (warehouse.getStatus() == targetStatus) {
+                continue;
+            }
+            warehouse.suspend(adminId, reason, clock);
+            warehousePersistencePort.save(warehouse);
+            eventPublisher.publish(warehouse.pullEvents());
+        }
+    }
+}
