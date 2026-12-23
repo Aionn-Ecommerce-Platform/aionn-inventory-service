@@ -53,6 +53,14 @@ class DomainMappersTest {
         assertThat(warehouse.getMerchantId()).isEqualTo("M1");
         assertThat(warehouse.getStatus()).isEqualTo(WarehouseStatus.ACTIVE);
         assertThat(warehouse.getPriorityLevel()).isEqualTo(2);
+        assertThat(warehouse.getAddress()).isEqualTo("1 Street");
+        assertThat(warehouse.getPickupName()).isEqualTo("Pickup");
+        assertThat(warehouse.getPickupPhone()).isEqualTo("0900000001");
+        assertThat(warehouse.getProvinceCode()).isEqualTo("79");
+        assertThat(warehouse.getDistrictCode()).isEqualTo("1454");
+        assertThat(warehouse.getWardCode()).isEqualTo("21211");
+        assertThat(warehouse.getCreatedAt()).isEqualTo(NOW);
+        assertThat(warehouse.getUpdatedAt()).isEqualTo(LATER);
 
         Warehouse domain = mock(Warehouse.class);
         when(domain.getWarehouseId()).thenReturn("W1");
@@ -70,12 +78,26 @@ class DomainMappersTest {
         assertThat(created.getWarehouseId()).isEqualTo("W1");
         assertThat(created.getStatus()).isEqualTo("SUSPENDED");
         assertThat(created.getAddress()).isEqualTo("1 Street");
+        assertThat(created.getMerchantId()).isEqualTo("M1");
+        assertThat(created.getPickupName()).isEqualTo("Pickup");
+        assertThat(created.getPickupPhone()).isEqualTo("0900000001");
+        assertThat(created.getProvinceCode()).isEqualTo("79");
+        assertThat(created.getDistrictCode()).isEqualTo("1454");
+        assertThat(created.getWardCode()).isEqualTo("21211");
+        assertThat(created.getPriorityLevel()).isEqualTo(2);
 
         WarehouseEntity existing = mock(WarehouseEntity.class);
         WarehouseEntity updated = mapper.toEntity(domain, existing);
         assertThat(updated).isSameAs(existing);
         verify(existing).setStatus("SUSPENDED");
         verify(existing).setMerchantId("M1");
+        verify(existing).setAddress("1 Street");
+        verify(existing).setPickupName("Pickup");
+        verify(existing).setPickupPhone("0900000001");
+        verify(existing).setProvinceCode("79");
+        verify(existing).setDistrictCode("1454");
+        verify(existing).setWardCode("21211");
+        verify(existing).setPriorityLevel(2);
     }
 
     @Test
@@ -98,6 +120,13 @@ class DomainMappersTest {
         assertThat(transfer.getTransferId()).isEqualTo("T1");
         assertThat(transfer.getStatus()).isEqualTo(StockTransferStatus.COMPLETED);
         assertThat(transfer.getQty()).isEqualTo(3);
+        assertThat(transfer.getMerchantId()).isEqualTo("M1");
+        assertThat(transfer.getFromWarehouseId()).isEqualTo("W1");
+        assertThat(transfer.getToWarehouseId()).isEqualTo("W2");
+        assertThat(transfer.getSkuId()).isEqualTo("S1");
+        assertThat(transfer.getInitiatedAt()).isEqualTo(NOW);
+        assertThat(transfer.getCompletedAt()).isEqualTo(LATER);
+        assertThat(transfer.getCancelledAt()).isNull();
 
         StockTransfer domain = mock(StockTransfer.class);
         when(domain.getTransferId()).thenReturn("T1");
@@ -113,10 +142,17 @@ class DomainMappersTest {
         assertThat(created.getTransferId()).isEqualTo("T1");
         assertThat(created.getStatus()).isEqualTo("INITIATED");
         assertThat(created.getQty()).isEqualTo(3);
+        assertThat(created.getMerchantId()).isEqualTo("M1");
+        assertThat(created.getFromWarehouseId()).isEqualTo("W1");
+        assertThat(created.getToWarehouseId()).isEqualTo("W2");
+        assertThat(created.getSkuId()).isEqualTo("S1");
+        assertThat(created.getInitiatedAt()).isEqualTo(NOW);
 
         StockTransferEntity existing = mock(StockTransferEntity.class);
         assertThat(mapper.toEntity(domain, existing)).isSameAs(existing);
         verify(existing).setStatus("INITIATED");
+        verify(existing).setCompletedAt(null);
+        verify(existing).setCancelledAt(null);
     }
 
     @Test
@@ -138,6 +174,12 @@ class DomainMappersTest {
         assertThat(reservation.getReservationId()).isEqualTo("R1");
         assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.RESERVED);
         assertThat(reservation.getOrderId()).isEqualTo("O1");
+        assertThat(reservation.getSkuId()).isEqualTo("S1");
+        assertThat(reservation.getWarehouseId()).isEqualTo("W1");
+        assertThat(reservation.getQty()).isEqualTo(2);
+        assertThat(reservation.getReservedAt()).isEqualTo(NOW);
+        assertThat(reservation.getExpiresAt()).isEqualTo(LATER);
+        assertThat(reservation.getDecidedAt()).isNull();
 
         StockReservation domain = mock(StockReservation.class);
         when(domain.getReservationId()).thenReturn("R1");
@@ -154,10 +196,17 @@ class DomainMappersTest {
         assertThat(created.getReservationId()).isEqualTo("R1");
         assertThat(created.getStatus()).isEqualTo("COMMITTED");
         assertThat(created.getDecidedAt()).isEqualTo(LATER);
+        assertThat(created.getSkuId()).isEqualTo("S1");
+        assertThat(created.getWarehouseId()).isEqualTo("W1");
+        assertThat(created.getOrderId()).isEqualTo("O1");
+        assertThat(created.getQty()).isEqualTo(2);
+        assertThat(created.getReservedAt()).isEqualTo(NOW);
+        assertThat(created.getExpiresAt()).isEqualTo(LATER);
 
         StockReservationEntity existing = mock(StockReservationEntity.class);
         assertThat(mapper.toEntity(domain, existing)).isSameAs(existing);
         verify(existing).setStatus("COMMITTED");
+        verify(existing).setDecidedAt(LATER);
     }
 
     @Test
@@ -178,6 +227,11 @@ class DomainMappersTest {
         assertThat(adjustment.getAdjId()).isEqualTo("A1");
         assertThat(adjustment.getType()).isEqualTo(AdjustmentType.MANUAL_INCREASE);
         assertThat(adjustment.getQty()).isEqualTo(5);
+        assertThat(adjustment.getSkuId()).isEqualTo("S1");
+        assertThat(adjustment.getWarehouseId()).isEqualTo("W1");
+        assertThat(adjustment.getReason()).isEqualTo("restock");
+        assertThat(adjustment.getOrderId()).isNull();
+        assertThat(adjustment.getOccurredAt()).isEqualTo(NOW);
 
         StockAdjustment domain = mock(StockAdjustment.class);
         when(domain.getAdjId()).thenReturn("A1");
@@ -193,6 +247,11 @@ class DomainMappersTest {
         assertThat(created.getAdjId()).isEqualTo("A1");
         assertThat(created.getType()).isEqualTo("DAMAGED");
         assertThat(created.getReason()).isEqualTo("broken");
+        assertThat(created.getSkuId()).isEqualTo("S1");
+        assertThat(created.getWarehouseId()).isEqualTo("W1");
+        assertThat(created.getQty()).isEqualTo(5);
+        assertThat(created.getOrderId()).isEqualTo("O1");
+        assertThat(created.getOccurredAt()).isEqualTo(NOW);
     }
 
     @Test
@@ -219,6 +278,11 @@ class DomainMappersTest {
         assertThat(item.getPhysicalQty()).isEqualTo(10);
         assertThat(item.getAvailableQty()).isEqualTo(8);
         assertThat(item.isLocked()).isFalse();
+        assertThat(item.getSafetyStockQty()).isEqualTo(2);
+        assertThat(item.getBatchNo()).isEqualTo("B1");
+        assertThat(item.getExpiryDate()).isEqualTo(LocalDate.of(2027, 1, 1));
+        assertThat(item.getCreatedAt()).isEqualTo(NOW);
+        assertThat(item.getUpdatedAt()).isEqualTo(LATER);
 
         InventoryItem domain = mock(InventoryItem.class);
         InventoryItemKey key = mock(InventoryItemKey.class);
@@ -237,9 +301,17 @@ class DomainMappersTest {
         assertThat(created.getId().getWarehouseId()).isEqualTo("W1");
         assertThat(created.getPhysicalQty()).isEqualTo(10);
         assertThat(created.isLocked()).isTrue();
+        assertThat(created.getSafetyStockQty()).isEqualTo(2);
+        assertThat(created.getBatchNo()).isEqualTo("B1");
+        assertThat(created.getExpiryDate()).isEqualTo(LocalDate.of(2027, 1, 1));
 
         InventoryItemEntity existing = mock(InventoryItemEntity.class);
         assertThat(mapper.toEntity(domain, existing)).isSameAs(existing);
+        verify(existing).setPhysicalQty(10);
         verify(existing).setAvailableQty(8);
+        verify(existing).setSafetyStockQty(2);
+        verify(existing).setLocked(true);
+        verify(existing).setBatchNo("B1");
+        verify(existing).setExpiryDate(LocalDate.of(2027, 1, 1));
     }
 }

@@ -42,6 +42,8 @@ class InventoryIntegrationEventMapperTest {
 
         assertThat(event.eventId()).isNotBlank();
         assertThat(event.orderId()).isEqualTo("O1");
+        assertThat(event.skuId()).isEqualTo("S1");
+        assertThat(event.warehouseId()).isEqualTo("W1");
         assertThat(event.quantity()).isEqualTo(4);
         assertThat(event.reason()).isEqualTo("out-of-stock");
         assertThat(event.occurredAt()).isEqualTo(NOW);
@@ -55,7 +57,10 @@ class InventoryIntegrationEventMapperTest {
         assertThat(event.eventId()).isNotBlank();
         assertThat(event.reservationId()).isEqualTo("R3");
         assertThat(event.skuId()).isEqualTo("S1");
+        assertThat(event.warehouseId()).isEqualTo("W1");
+        assertThat(event.orderId()).isEqualTo("O1");
         assertThat(event.quantity()).isEqualTo(1);
+        assertThat(event.occurredAt()).isEqualTo(NOW);
     }
 
     @Test
@@ -65,8 +70,12 @@ class InventoryIntegrationEventMapperTest {
 
         assertThat(event.eventId()).isNotBlank();
         assertThat(event.reservationId()).isEqualTo("R4");
+        assertThat(event.skuId()).isEqualTo("S1");
+        assertThat(event.warehouseId()).isEqualTo("W1");
         assertThat(event.orderId()).isEqualTo("O1");
+        assertThat(event.quantity()).isEqualTo(2);
         assertThat(event.reason()).isEqualTo("order-cancelled");
+        assertThat(event.occurredAt()).isEqualTo(NOW);
     }
 
     @Test
